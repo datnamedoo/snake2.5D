@@ -8,9 +8,9 @@ public class GameConsts {
     // our tileMap
     public  static enum TileValue {
         WALL(-1),
-        EMPTY(1),
-        SNAKE(2),
-        FOOD(3);
+        EMPTY(0),
+        SNAKE(1),
+        FOOD(2);
 
         private int val;
 

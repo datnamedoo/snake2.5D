@@ -2,23 +2,22 @@ package com.datnamedoo.www.rendering;
 
 
 import com.datnamedoo.www.TileMap;
-import com.datnamedoo.www.rendering.Palettes.Themes;
 
 public class Renderer2D {
     private int displayWidth;
     private int displayHeight;
     private int tileSizeX;
     private int tileSizeY;
-    private Palette activePalette = Themes.CLASSIC.getPalette();
+    private int[] colorAtlas;
 
-    public Renderer2D(int displayWidth, int displayHeight, int gameWidth, int gameHeight) {
+    public Renderer2D(int displayWidth, int displayHeight, int gameWidth, int gameHeight, int[] colorAtlas) {
         this.displayHeight=displayHeight;
         this.displayWidth=displayWidth;
 
         // proper tileSize values for the given resolution
         this.tileSizeX=Math.round(displayWidth/gameWidth-0.5f);
         this.tileSizeY=Math.round(displayHeight/gameHeight-0.5f);
-        System.out.printf("X: %d, Y: %d", tileSizeX, tileSizeY);
+        this.colorAtlas=colorAtlas;
     }
 
     // takes a TileMap tileMap and renders it
@@ -36,13 +35,8 @@ public class Renderer2D {
             for (int x = 0; x < width; x++) {
                 screenX = x * tileSizeX;
                 if (screenX+tileSizeX > displayWidth) break;
-
-                int color = switch (tm.getTile(x, y)) {
-                    case 1 -> activePalette.EmptyColor;
-                    case 2 -> activePalette.SnakeColor;
-                    case 3 -> activePalette.AppleColor;
-                    default -> activePalette.EmptyColor;
-                };
+                int tileVal = tm.getTile(x, y);
+                int color = tileVal<colorAtlas.length ? colorAtlas[tileVal] : 0;
                 drawTile(screenX, screenY, outputBuffer, color);
 
 
@@ -74,10 +68,14 @@ public class Renderer2D {
 
     // fills buffer with specified BGColor  
     // of the currently active palette
-    public void fillBackground(int[] outputBuffer) {
+    public void fillBackground(int[] outputBuffer, int BGColor) {
         for (int i = 0; i < outputBuffer.length; i++) {
-            outputBuffer[i]=activePalette.BGColor;
+            outputBuffer[i]=BGColor;
         }
+    }
+
+    public void setColorAtlast(int[] colorAtlas) {
+        this.colorAtlas = colorAtlas;
     }
 
 

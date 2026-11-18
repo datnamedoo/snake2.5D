@@ -1,5 +1,6 @@
 package com.datnamedoo.www.game;
 
+import java.awt.Color;
 import java.nio.IntBuffer;
 import java.util.HashMap;
 import java.util.Map;
@@ -27,12 +28,15 @@ public class Game {
     private Direction dir = Direction.RIGHT;
     private Direction newDir = dir;
 
+
     
 
 
     private Renderer2D renderer2D;
     private Canvas gameView;
     private TileMap tm;
+    private final int[] ColorAtlas = {Color.gray.getRGB(), Color.green.getRGB(), Color.red.getRGB()};
+    private final int BGColor = Color.black.getRGB();
 
 
     private GraphicsContext gc;
@@ -73,7 +77,8 @@ public class Game {
                                         (int)gameView.getWidth(), 
                                         (int)gameView.getHeight(), 
                                         tmWidth, 
-                                        tmHeight
+                                        tmHeight,
+                                        ColorAtlas
                                         );
 
         // setup init buffer, create tileMap layout, and 
@@ -81,7 +86,7 @@ public class Game {
         createInitialBuffer();  
 
         tm.setAllTile(TileValue.EMPTY.getVal());
-        renderer2D.fillBackground(pixelArray);
+        renderer2D.fillBackground(pixelArray, BGColor);
         spawnApple(rng);
 
 
@@ -167,6 +172,7 @@ public class Game {
     // dumb function for spawning apples
     // just generates a random position and 
     // checks if the chosen positino is occupied
+    // TODO tm is not current, use better check for food location
     private void spawnApple(Random rng) {
         int idx;
         while(true) {
