@@ -1,5 +1,7 @@
 package com.datnamedoo.www.game;
 
+import java.util.HashMap;
+import java.util.Map;
 
 // Just holds some consts and enums
 // used in the game
@@ -7,7 +9,7 @@ public class GameConsts {
     // defines values used within
     // our tileMap
     public  static enum TileValue {
-        WALL(-1),
+        WALL(3),
         EMPTY(0),
         SNAKE(1),
         FOOD(2);
@@ -40,4 +42,8 @@ public class GameConsts {
             return this.val;
         }
     }
+
+    public static Map<Direction, Double> AngleFromDir = Map.of(Direction.UP, 0.0, Direction.DOWN, 180.0,
+                                                       Direction.LEFT, 270.0, Direction.RIGHT, 90.0
+    );
 }

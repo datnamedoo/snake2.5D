@@ -1,6 +1,5 @@
 package com.datnamedoo.www.rendering;
 
-import java.nio.IntBuffer;
 import java.util.List;
 
 import com.datnamedoo.www.TileMap;
@@ -8,13 +7,6 @@ import com.datnamedoo.www.rendering.RayData.HitInfo;
 import com.datnamedoo.www.rendering.RayData.HitType;
 import com.datnamedoo.www.rendering.RayData.RaycasterConfig;
 
-import javafx.scene.canvas.Canvas;
-import javafx.scene.canvas.GraphicsContext;
-import javafx.scene.image.PixelBuffer;
-import javafx.scene.image.PixelFormat;
-import javafx.scene.image.WritableImage;
-
-import javafx.scene.paint.Paint;
 
 public class Renderer3D {
 
@@ -22,8 +14,8 @@ public class Renderer3D {
     private List<Texture> TextureAtlas; 
 
     // default values
-    private int Width = 480;
-    private int Height = 480;
+    private int Width = 800;
+    private int Height = 800;
     private int TileSize = 64;
     private int LineWidth = 1;
 
@@ -39,9 +31,10 @@ public class Renderer3D {
         double fov = 60.0;
         double rayOffset=fov/Width;
         double startingAngle = (config.angle()-fov/2);
+        
 
         int x = config.x(); int y = config.y();
-        int maxDepth = 50; int rayNum = 0;
+        int maxDepth = 100; int rayNum = 0;
 
         for (double newAngle = startingAngle; newAngle < startingAngle+fov; newAngle+=rayOffset) {
 
@@ -97,6 +90,7 @@ public class Renderer3D {
                         } 
                         else {finalDist = sideDistY-deltaDistY;}
 
+
                         double hitX = config.x() + (rx * finalDist * 64);
                         double hitY = config.y() + (ry * finalDist * 64);
 
@@ -149,7 +143,7 @@ public class Renderer3D {
         if (hitInfo.texureIdx() > 0) {
         tex = TextureAtlas.get(hitInfo.texureIdx()-1);
         } else {
-            tex = TextureAtlas.get(Math.abs(hitInfo.texureIdx())-1);
+            tex = TextureAtlas.get(2);
         }
 
         double texPerc = hitInfo.texPerc();
@@ -165,10 +159,9 @@ public class Renderer3D {
                 mapY += yStep;
                 if (mapY >= 64) mapY = 64-1;
 
+
                 // gets pixel from texture and draws it
                 int pixel = tex.getPixel((int)Math.floor(texPerc*tex.getWidth()), (int)mapY);
-                if (pixel == 0) {continue;}
-
                 pixelArray[y*Width+x] = applyShadding(pixel, hitInfo.distance());
             }
         }
@@ -177,7 +170,7 @@ public class Renderer3D {
     // wip function for shading pixels by distance from player
     private int applyShadding(int pixel, double distance) {
         // main variable for controlling shading
-        double maxDist = 12.0;
+        double maxDist = 120.0;
         double factor = 1.0;
         double shadingFactor = factor - (distance/maxDist);
         if (shadingFactor < 0) shadingFactor = 0; 

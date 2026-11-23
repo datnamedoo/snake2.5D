@@ -2,6 +2,7 @@ package com.datnamedoo.www.game;
 
 import java.awt.Color;
 import java.nio.IntBuffer;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Random;
@@ -9,7 +10,11 @@ import java.util.Random;
 import com.datnamedoo.www.TileMap;
 import com.datnamedoo.www.game.GameConsts.Direction;
 import com.datnamedoo.www.game.GameConsts.TileValue;
+
+import com.datnamedoo.www.rendering.RayData.RaycasterConfig;
 import com.datnamedoo.www.rendering.Renderer2D;
+import com.datnamedoo.www.rendering.Renderer3D;
+import com.datnamedoo.www.rendering.Texture;
 import com.datnamedoo.www.signaling.GameSignals;
 
 import javafx.animation.AnimationTimer;
@@ -21,21 +26,30 @@ import javafx.scene.image.WritableImage;
 import javafx.scene.input.KeyEvent;
 
 public class Game {
+    // Random rng used for apple placement
     private Random rng = new Random();
-    private float updateINterval = 2.1f;
+    private float updateINterval = 5.1f;
     private SnakeContainer gs;
     private int applePos;
     private Direction dir = Direction.RIGHT;
     private Direction newDir = dir;
 
 
+    public Map<Direction, Double> AngleFromDir = Map.of(Direction.UP, 270.0, Direction.DOWN, 90.0,
+                                                       Direction.LEFT, 180.0, Direction.RIGHT, 0.0
+    );
+
+
     
 
-
-    private Renderer2D renderer2D;
+    // true == raycast; false == flat renderer;
+    private double angle = 0.0;
+    private boolean switchRender = false;
+    private Renderer3D r3D;
+    private Renderer2D r2D;
     private Canvas gameView;
     private TileMap tm;
-    private final int[] ColorAtlas = {Color.gray.getRGB(), Color.green.getRGB(), Color.red.getRGB()};
+    private final int[] ColorAtlas = {Color.gray.getRGB(), Color.green.getRGB(), Color.red.getRGB(), Color.decode("#81561e").getRGB()};
     private final int BGColor = Color.black.getRGB();
 
 
@@ -69,24 +83,26 @@ public class Game {
     }
 
     private void init(int tmWidth,int tmHeight) {
+        ArrayList<Texture> textures = Textures.loadFromFilePath("src/main/resources/com/datnamedoo/www/textures");
         this.tm = new TileMap(tmHeight, tmWidth);
         this.gs = new SnakeContainer(tmHeight, tmWidth, 9, 2, 3);
         // initialize snake segments with a capacity
         // equal to the area of the tileMap
-        this.renderer2D = new Renderer2D(
+        this.r2D = new Renderer2D(
                                         (int)gameView.getWidth(), 
                                         (int)gameView.getHeight(), 
                                         tmWidth, 
                                         tmHeight,
                                         ColorAtlas
                                         );
+        this.r3D = new Renderer3D(tm, textures);
 
         // setup init buffer, create tileMap layout, and 
         // draw the background for the buffer
         createInitialBuffer();  
 
         tm.setAllTile(TileValue.EMPTY.getVal());
-        renderer2D.fillBackground(pixelArray, BGColor);
+        r2D.fillBackground(pixelArray, BGColor);
         spawnApple(rng);
 
 
@@ -110,7 +126,8 @@ public class Game {
                     if (newDir!=dir) changeDir(newDir);
                     updateGameState(dir, rng);
                     refreshTileMap(tm);
-                    renderer2D.renderTileMap(tm, pixelArray);
+                    if (switchRender) raycastRenderCycle();
+                    else regularRenderCycle();
                     drawToCanvas();
 
                     updateCounter=0;
@@ -123,6 +140,21 @@ public class Game {
 
         loop.start();
 
+    }
+
+    private void raycastRenderCycle() {
+        r3D.fillBackground(Color.gray.getRGB(), BGColor, pixelArray);
+        tm.setTile(gs.getHeadX(), gs.getHeadY(), TileValue.EMPTY.getVal());
+        r3D.generateFrame(new RaycasterConfig((gs.getHeadX()*64), (gs.getHeadY()*64),AngleFromDir.get(dir) , tm), pixelArray);
+        tm.setTile(gs.getHeadX(), gs.getHeadY(), TileValue.SNAKE.getVal());
+
+        return;
+    }
+
+    private void regularRenderCycle() {
+        r2D.fillBackground(pixelArray, BGColor);
+        r2D.renderTileMap(tm, pixelArray);
+        return;
     }
    // updates the snakes head pos
     // based on input and growth status
@@ -142,7 +174,6 @@ public class Game {
         // snake dies if it touches 
         // itself or the walll
         if ((newTile == TileValue.SNAKE.getVal()) || (newTile == TileValue.WALL.getVal())) {
-            System.out.println("Dead: " + gs.getSnakeLength());
             return;
         }
 
@@ -178,12 +209,12 @@ public class Game {
         while(true) {
             idx = rng.nextInt(0, tm.getArrayLen());
             int tile = tm.getTile(idx);
-            if (tile == TileValue.SNAKE.getVal()) {
-                continue;
-            } else {
+            if (tile == TileValue.EMPTY.getVal()) {
                 tm.setTile(idx, TileValue.FOOD.getVal());
                 applePos=idx;
                 break;
+            } else {
+                continue;
             }
         }
     }
@@ -226,6 +257,7 @@ public class Game {
             tm.setTile(i, TileValue.SNAKE.getVal());
         }        
         tm.setTile(applePos, TileValue.FOOD.getVal());
+        tm.setBorder(TileValue.WALL.getVal());
     }
 
 
@@ -241,6 +273,9 @@ public class Game {
             case S -> newDir = Direction.DOWN;
             case A -> newDir = Direction.LEFT;
             case W -> newDir = Direction.UP;
+            case G -> switchRender =! switchRender;
+            case Q -> angle+=1.0;
+            case E -> angle-=1.0;
             default -> newDir = dir ;
         }
 

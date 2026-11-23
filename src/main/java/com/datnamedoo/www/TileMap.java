@@ -28,6 +28,18 @@ public class TileMap {
         }
     }
 
+
+    public void setBorder(int val) {
+        for (int y = 0; y < Height; y++) {
+            this.map[y*Width] = val;
+            this.map[y*Width+(Width-1)] = val;
+        }
+        for (int x = 0; x < Width; x++) {
+            this.map[x] = val;
+            this.map[(Height-1)*Width+x] = val;
+        }
+    }
+
     // tile by cords
     // bounded by width and height
     // returns negative -1 if passed invalid cords
