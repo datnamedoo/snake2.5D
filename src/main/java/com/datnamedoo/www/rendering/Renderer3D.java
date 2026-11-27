@@ -154,6 +154,7 @@ public class Renderer3D {
             // exit if y exceeds screen value
             if (y >= Height) break;
             for (int x = posX; x < posX+LineWidth; x++) {    
+                if (x >= Width) break;
                 
                 // calculates new texture y pos (capped at texture height; 64px)
                 mapY += yStep;

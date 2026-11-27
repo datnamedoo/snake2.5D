@@ -6,14 +6,25 @@ import com.datnamedoo.www.signaling.GameSignals;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.canvas.Canvas;
+import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.input.KeyEvent;
+import javafx.scene.layout.StackPane;
+import javafx.scene.paint.Color;
+import javafx.scene.paint.Paint;
 
 public class PrimaryController {
-    private Game game;
 
 
     @FXML
     private Canvas gameView;
+
+    @FXML 
+    private Canvas secondaryView;
+
+    @FXML 
+    private StackPane gameContainer;
+
+    private Game game;
 
 
 
@@ -30,6 +41,13 @@ public class PrimaryController {
         if (gameView.getWidth() > 0) {
             game = new Game(gameView, 32, 32);
             game.mainLoop();
+        }
+
+        if (secondaryView.getWidth() > 0) {
+            System.out.println("aasdasd");
+            GraphicsContext gc = secondaryView.getGraphicsContext2D();
+            gc.setFill(Paint.valueOf("#660a0a"));;
+            gc.fill();
         }
 
 

@@ -42,8 +42,4 @@ public class GameConsts {
             return this.val;
         }
     }
-
-    public static Map<Direction, Double> AngleFromDir = Map.of(Direction.UP, 0.0, Direction.DOWN, 180.0,
-                                                       Direction.LEFT, 270.0, Direction.RIGHT, 90.0
-    );
 }

@@ -28,7 +28,7 @@ import javafx.scene.input.KeyEvent;
 public class Game {
     // Random rng used for apple placement
     private Random rng = new Random();
-    private float updateINterval = 5.1f;
+    private float updateINterval = 10.1f;
     private SnakeContainer gs;
     private int applePos;
     private Direction dir = Direction.RIGHT;
@@ -123,8 +123,8 @@ public class Game {
             @Override
             public void handle(long now) {
                 if (updateCounter>=updateINterval) {
-                    if (newDir!=dir) changeDir(newDir);
-                    updateGameState(dir, rng);
+                    updateGameState(newDir, rng);
+                    newDir=dir;
                     refreshTileMap(tm);
                     if (switchRender) raycastRenderCycle();
                     else regularRenderCycle();
@@ -145,7 +145,10 @@ public class Game {
     private void raycastRenderCycle() {
         r3D.fillBackground(Color.gray.getRGB(), BGColor, pixelArray);
         tm.setTile(gs.getHeadX(), gs.getHeadY(), TileValue.EMPTY.getVal());
-        r3D.generateFrame(new RaycasterConfig((gs.getHeadX()*64), (gs.getHeadY()*64),AngleFromDir.get(dir) , tm), pixelArray);
+        int headX=(gs.getHeadX()*64)+32;
+        int headY=(gs.getHeadY()*64)+32;
+        System.out.printf("X: %d, Y: %d\n", gs.getHeadX(), gs.getHeadY());
+        r3D.generateFrame(new RaycasterConfig(headX, headY, AngleFromDir.get(dir) , tm), pixelArray);
         tm.setTile(gs.getHeadX(), gs.getHeadY(), TileValue.SNAKE.getVal());
 
         return;
@@ -161,6 +164,11 @@ public class Game {
     private void updateGameState(Direction direction, Random rng) {
         int headX = gs.getHeadX();
         int headY = gs.getHeadY(); 
+
+
+        if (direction==OpposingDirection.get(dir)) {
+            direction=dir;
+        }
 
         switch (direction) {
             case UP -> headY-=1;
@@ -181,24 +189,16 @@ public class Game {
         if (newTile == TileValue.FOOD.getVal()) {
             gs.setNewHead(headX, headY, true);
             spawnApple(rng);
+            dir=direction;
         }
         else {
+            dir=direction;
             gs.setNewHead(headX, headY, false);
         }
 
 
     }
 
-
-
-    // changes the direction the snake is moving in
-    // checks to ensure it doesn't move in opposing 
-    // directions
-    private void changeDir(Direction newDir) {
-        if (newDir!=OpposingDirection.get(dir)) {
-            dir=newDir;
-        }
-    }
 
     // dumb function for spawning apples
     // just generates a random position and 

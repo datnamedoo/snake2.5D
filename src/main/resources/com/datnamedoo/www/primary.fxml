@@ -5,10 +5,31 @@
 <?import javafx.scene.control.Button?>
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.canvas.Canvas?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.layout.HBox?>
 
 
-<VBox alignment="CENTER" spacing="20.0" xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.datnamedoo.www.PrimaryController">
-                     
-    <Canvas fx:id="gameView" width="800" height="800"  />
-    
-</VBox>
+
+
+
+<StackPane xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1" 
+fx:controller="com.datnamedoo.www.PrimaryController" fx:id = "gameContainer" alignment="BOTTOM_RIGHT"> 
+
+        <Pane > 
+            <HBox spacing="0" alignment="BOTTOM_LEFT"  >
+                <Canvas fx:id="gameView" width="800" height="800"  />
+            </HBox>
+        </Pane > 
+
+
+
+        <Pane> 
+            <HBox spacing="0" alignment="BOTTOM_LEFT" style="-fx-background-color: #330994f6;">
+                <Canvas fx:id="secondaryView" width="200" height="200"  />
+            </HBox>
+        </Pane > 
+
+
+
+</StackPane>

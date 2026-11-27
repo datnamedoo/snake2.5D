@@ -1,6 +1,5 @@
 package com.datnamedoo.www.rendering;
 
-import java.awt.image.BufferedImage;
 
 public class Texture {
     private final int[] Texture;
