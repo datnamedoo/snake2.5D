@@ -38,16 +38,9 @@ public class PrimaryController {
         });
 
         // once gameView is loaded, initlaize game and call mainloop()
-        if (gameView.getWidth() > 0) {
-            game = new Game(gameView, 32, 32);
+        if (gameView.getWidth() > 0 && secondaryView.getWidth() > 0) {
+            game = new Game(gameView, secondaryView, 32, 32);
             game.mainLoop();
-        }
-
-        if (secondaryView.getWidth() > 0) {
-            System.out.println("aasdasd");
-            GraphicsContext gc = secondaryView.getGraphicsContext2D();
-            gc.setFill(Paint.valueOf("#660a0a"));;
-            gc.fill();
         }
 
 

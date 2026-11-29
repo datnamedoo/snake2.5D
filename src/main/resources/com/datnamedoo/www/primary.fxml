@@ -25,8 +25,8 @@ fx:controller="com.datnamedoo.www.PrimaryController" fx:id = "gameContainer" ali
 
 
         <Pane> 
-            <HBox spacing="0" alignment="BOTTOM_LEFT" style="-fx-background-color: #330994f6;">
-                <Canvas fx:id="secondaryView" width="200" height="200"  />
+            <HBox spacing="0" style="-fx-background-color: #330994f6;">
+                <Canvas fx:id="secondaryView" width="250" height="250"  />
             </HBox>
         </Pane > 
 

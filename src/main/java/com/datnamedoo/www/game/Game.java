@@ -28,11 +28,11 @@ import javafx.scene.input.KeyEvent;
 public class Game {
     // Random rng used for apple placement
     private Random rng = new Random();
-    private float updateINterval = 10.1f;
+    private float updateINterval = 20.1f;
     private SnakeContainer gs;
     private int applePos;
-    private Direction dir = Direction.RIGHT;
-    private Direction newDir = dir;
+    private Direction dir;
+    private Direction newDir;
 
 
     public Map<Direction, Double> AngleFromDir = Map.of(Direction.UP, 270.0, Direction.DOWN, 90.0,
@@ -43,22 +43,30 @@ public class Game {
     
 
     // true == raycast; false == flat renderer;
-    private double angle = 0.0;
+    private AnimationTimer loop;
     private boolean switchRender = false;
     private Renderer3D r3D;
     private Renderer2D r2D;
     private Canvas gameView;
+    private Canvas secondaryView;
     private TileMap tm;
     private final int[] ColorAtlas = {Color.gray.getRGB(), Color.green.getRGB(), Color.red.getRGB(), Color.decode("#81561e").getRGB()};
     private final int BGColor = Color.black.getRGB();
 
 
-    private GraphicsContext gc;
-    private int[] pixelArray;
-    private IntBuffer buffer;
-    private PixelFormat<IntBuffer> format;
-    private PixelBuffer<IntBuffer> pb;
-    private WritableImage image;
+    private GraphicsContext secondaryGC;
+    private int[] secondaryPixelArray;
+    private IntBuffer secondaryBuffer;
+    private PixelFormat<IntBuffer> secondaryFormat;
+    private PixelBuffer<IntBuffer> secondarypb;
+    private WritableImage secondaryImage;
+
+    private GraphicsContext gameGC;
+    private int[] gamePixelArray;
+    private IntBuffer gameBuffer;
+    private PixelFormat<IntBuffer> gameFormat;
+    private PixelBuffer<IntBuffer> gamepb;
+    private WritableImage gameImage;
 
 
     // used for preventing player from moving
@@ -72,9 +80,10 @@ public class Game {
 
 
 
-    public Game(Canvas gameView, int tmWidth, int tmHeight) {
+    public Game(Canvas gameView, Canvas secondaryView, int tmWidth, int tmHeight) {
         
         this.gameView = gameView;
+        this.secondaryView=secondaryView;
         GameSignals.UserInput.connect((KeyEvent e) -> {
             handleInput(e);
         });
@@ -97,12 +106,15 @@ public class Game {
                                         );
         this.r3D = new Renderer3D(tm, textures);
 
+        dir=Direction.RIGHT;
+        newDir=dir;
+
         // setup init buffer, create tileMap layout, and 
         // draw the background for the buffer
         createInitialBuffer();  
 
         tm.setAllTile(TileValue.EMPTY.getVal());
-        r2D.fillBackground(pixelArray, BGColor);
+        r2D.fillBackground(gamePixelArray, BGColor);
         spawnApple(rng);
 
 
@@ -117,7 +129,7 @@ public class Game {
         // determine when to update game state
         // rendering pipeline is ran every frame
         float deltaTime = 0.0f;
-        AnimationTimer loop = new AnimationTimer() {
+        loop = new AnimationTimer() {
             float updateCounter = 0.0f;
 
             @Override
@@ -126,9 +138,13 @@ public class Game {
                     updateGameState(newDir, rng);
                     newDir=dir;
                     refreshTileMap(tm);
-                    if (switchRender) raycastRenderCycle();
-                    else regularRenderCycle();
-                    drawToCanvas();
+                    if (switchRender) {
+                        raycastRenderCycle(gamePixelArray);
+                        regularRenderCycle(secondaryPixelArray);
+                        drawToCanvas();}
+                    else {regularRenderCycle(gamePixelArray);
+                          raycastRenderCycle(secondaryPixelArray);
+                          drawToCanvas();}
 
                     updateCounter=0;
         
@@ -142,19 +158,17 @@ public class Game {
 
     }
 
-    private void raycastRenderCycle() {
+    private void raycastRenderCycle(int[] pixelArray) {
         r3D.fillBackground(Color.gray.getRGB(), BGColor, pixelArray);
         tm.setTile(gs.getHeadX(), gs.getHeadY(), TileValue.EMPTY.getVal());
         int headX=(gs.getHeadX()*64)+32;
         int headY=(gs.getHeadY()*64)+32;
-        System.out.printf("X: %d, Y: %d\n", gs.getHeadX(), gs.getHeadY());
         r3D.generateFrame(new RaycasterConfig(headX, headY, AngleFromDir.get(dir) , tm), pixelArray);
         tm.setTile(gs.getHeadX(), gs.getHeadY(), TileValue.SNAKE.getVal());
-
         return;
     }
 
-    private void regularRenderCycle() {
+    private void regularRenderCycle(int[] pixelArray) {
         r2D.fillBackground(pixelArray, BGColor);
         r2D.renderTileMap(tm, pixelArray);
         return;
@@ -229,22 +243,38 @@ public class Game {
     // all the elements needed to render 
     // an int buffer to a javaFX Canvas
     private void createInitialBuffer() {
+    
+    secondaryGC = secondaryView.getGraphicsContext2D();
+    gameGC = gameView.getGraphicsContext2D();
+    gamePixelArray = new int[(int) (gameView.getHeight()*gameView.getWidth())] ;
+    gameBuffer = IntBuffer.wrap(gamePixelArray);
+    gameFormat = PixelFormat.getIntArgbPreInstance();
+    gamepb = new PixelBuffer<IntBuffer>((int) gameView.getWidth(), (int) gameView.getHeight(), gameBuffer, gameFormat);
+    gameImage = new WritableImage(gamepb);
 
-    gc = gameView.getGraphicsContext2D();
-    pixelArray = new int[(int) (gameView.getHeight()*gameView.getWidth())] ;
-    buffer = IntBuffer.wrap(pixelArray);
-    format = PixelFormat.getIntArgbPreInstance();
-    pb = new PixelBuffer<IntBuffer>((int) gameView.getWidth(), (int) gameView.getHeight(), buffer, format);
-    image = new WritableImage(pb);
+    secondaryPixelArray = new int[(int) (gameView.getHeight()*gameView.getWidth())];
+    secondaryBuffer = IntBuffer.wrap(secondaryPixelArray);
+    secondaryFormat = PixelFormat.getIntArgbPreInstance();
+    secondarypb = new PixelBuffer<IntBuffer>((int) gameView.getWidth(), (int) gameView.getHeight(), secondaryBuffer, secondaryFormat);
+    secondaryImage = new WritableImage(secondarypb);
 
+    }
+
+    private void restartGame() {
+        loop.stop();
+        init(tm.getWidth(), tm.getHeight());
+        mainLoop();
     }
 
     // just tells javaFX to display our 
     // frame buffer
     private void drawToCanvas() {
-        pb.updateBuffer(e -> {return  null;});
-        gc.drawImage(image, 0, 0, gameView.getWidth(), gameView.getHeight());
-    }
+        gamepb.updateBuffer(e -> {return  null;});
+        secondarypb.updateBuffer(e -> {return  null;});
+
+        gameGC.drawImage(gameImage, 0, 0, gameView.getWidth(), gameView.getHeight());
+        secondaryGC.drawImage(secondaryImage, 0, 0, secondaryView.getWidth(), secondaryView.getHeight());
+        }
 
 
     // TILEMAP CONTROL
@@ -274,8 +304,7 @@ public class Game {
             case A -> newDir = Direction.LEFT;
             case W -> newDir = Direction.UP;
             case G -> switchRender =! switchRender;
-            case Q -> angle+=1.0;
-            case E -> angle-=1.0;
+            case R -> restartGame();
             default -> newDir = dir ;
         }
 

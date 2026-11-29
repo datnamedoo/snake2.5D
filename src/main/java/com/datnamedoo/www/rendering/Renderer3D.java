@@ -171,7 +171,7 @@ public class Renderer3D {
     // wip function for shading pixels by distance from player
     private int applyShadding(int pixel, double distance) {
         // main variable for controlling shading
-        double maxDist = 120.0;
+        double maxDist = 80.0;
         double factor = 1.0;
         double shadingFactor = factor - (distance/maxDist);
         if (shadingFactor < 0) shadingFactor = 0; 
