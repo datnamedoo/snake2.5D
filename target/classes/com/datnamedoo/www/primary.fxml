@@ -13,23 +13,25 @@
 
 
 
-<StackPane xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1" 
-fx:controller="com.datnamedoo.www.PrimaryController" fx:id = "gameContainer" alignment="BOTTOM_RIGHT"> 
+<HBox xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1" 
+fx:controller="com.datnamedoo.www.PrimaryController" fx:id = "gameContainer" alignment="BOTTOM_LEFT"> 
 
-        <Pane > 
-            <HBox spacing="0" alignment="BOTTOM_LEFT"  >
+            <HBox spacing="0" alignment="CENTER"  >
                 <Canvas fx:id="gameView" width="800" height="800"  />
             </HBox>
-        </Pane > 
 
 
 
-        <Pane> 
-            <HBox spacing="0" style="-fx-background-color: #330994f6;">
-                <Canvas fx:id="secondaryView" width="250" height="250"  />
-            </HBox>
-        </Pane > 
+            <VBox spacing="0" style="-fx-background-color: #1b0f0ff6;" 
+            prefWidth="400" alignment="TOP_CENTER">
+                <padding>
+                    <Insets top="15"/>
+                </padding>
+                <HBox style="-fx-background-color: #0f0605f6;" 
+                prefWidth="300" maxWidth="300" prefHeight="300" maxHeight="300" alignment="CENTER">
+                <Canvas fx:id="secondaryView" width="275" height="275"  />
+                </HBox>
+            </VBox>
 
 
-
-</StackPane>
+</HBox>

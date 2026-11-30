@@ -9,6 +9,7 @@ import java.util.Random;
 
 import com.datnamedoo.www.TileMap;
 import com.datnamedoo.www.game.GameConsts.Direction;
+import com.datnamedoo.www.game.GameConsts.GameState;
 import com.datnamedoo.www.game.GameConsts.TileValue;
 
 import com.datnamedoo.www.rendering.RayData.RaycasterConfig;
@@ -33,6 +34,8 @@ public class Game {
     private int applePos;
     private Direction dir;
     private Direction newDir;
+    private GameState gameState = GameState.ALIVE2D;
+    
 
 
     public Map<Direction, Double> AngleFromDir = Map.of(Direction.UP, 270.0, Direction.DOWN, 90.0,
@@ -50,7 +53,11 @@ public class Game {
     private Canvas gameView;
     private Canvas secondaryView;
     private TileMap tm;
-    private final int[] ColorAtlas = {Color.gray.getRGB(), Color.green.getRGB(), Color.red.getRGB(), Color.decode("#81561e").getRGB()};
+    private final int[] ColorAtlas = {
+        Color.decode("#1f1b1b").getRGB(), 
+        Color.decode("#239923").getRGB(), 
+        Color.decode("#a70808").getRGB(), 
+        Color.decode("#81561e").getRGB()};
     private final int BGColor = Color.black.getRGB();
 
 
@@ -138,18 +145,24 @@ public class Game {
                     updateGameState(newDir, rng);
                     newDir=dir;
                     refreshTileMap(tm);
+                    updateCounter=0;
+                    }   
+                else { updateCounter+=now*0.0000000000001;    }
+
+
+
+                    // just chooses what renders to the primary
+                    // and secondary view 
                     if (switchRender) {
                         raycastRenderCycle(gamePixelArray);
                         regularRenderCycle(secondaryPixelArray);
-                        drawToCanvas();}
+                        }
                     else {regularRenderCycle(gamePixelArray);
                           raycastRenderCycle(secondaryPixelArray);
-                          drawToCanvas();}
-
-                    updateCounter=0;
+                            }
+                    drawToCanvas();
         
-                }
-                else { updateCounter+=now*0.0000000000001;    }
+                
             }
             
         };

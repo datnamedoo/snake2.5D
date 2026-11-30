@@ -24,6 +24,22 @@ public class GameConsts {
             return this.val;
         }
     }
+    public  static enum GameState {
+        ALIVE3D(3),
+        ALIVE2D(0),
+        DEAD(1),
+        PAUSED(2);
+
+        private int val;
+
+        private GameState(int val) {
+            this.val=val;
+        }
+
+        public int getVal() {
+            return this.val;
+        }
+    }
 
     // defines directions the snake can go
     public static enum Direction {
