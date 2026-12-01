@@ -29,12 +29,19 @@ import javafx.scene.input.KeyEvent;
 public class Game {
     // Random rng used for apple placement
     private Random rng = new Random();
-    private float updateINterval = 20.1f;
+
+    // how often we wait to update the game
+    private float updateInterval = 0.35f;
+
+    // just a counter for when to update snake position
+    // it is reset every time it reaches or exceeds the updateInterval
+    private float tickTimer = 0.0f;
     private SnakeContainer gs;
     private int applePos;
     private Direction dir;
-    private Direction newDir;
-    private GameState gameState = GameState.ALIVE2D;
+    private ArrayList<Direction> inputBuffer = new ArrayList<>();
+    private GameState gameState;
+
     
 
 
@@ -43,11 +50,14 @@ public class Game {
     );
 
 
-    
-
-    // true == raycast; false == flat renderer;
-    private AnimationTimer loop;
-    private boolean switchRender = false;
+    // loop the frame updates via an AnimationTimer
+    // could also be down with any other type of loop
+    private AnimationTimer loop = new AnimationTimer() {
+        @Override
+        public void handle(long now) {
+            newFrameUpdate(now);
+        }
+    };
     private Renderer3D r3D;
     private Renderer2D r2D;
     private Canvas gameView;
@@ -59,19 +69,18 @@ public class Game {
         Color.decode("#a70808").getRGB(), 
         Color.decode("#81561e").getRGB()};
     private final int BGColor = Color.black.getRGB();
-
+    
+    private PixelFormat<IntBuffer> pixelFormat = PixelFormat.getIntArgbPreInstance();
 
     private GraphicsContext secondaryGC;
     private int[] secondaryPixelArray;
     private IntBuffer secondaryBuffer;
-    private PixelFormat<IntBuffer> secondaryFormat;
     private PixelBuffer<IntBuffer> secondarypb;
     private WritableImage secondaryImage;
 
     private GraphicsContext gameGC;
     private int[] gamePixelArray;
     private IntBuffer gameBuffer;
-    private PixelFormat<IntBuffer> gameFormat;
     private PixelBuffer<IntBuffer> gamepb;
     private WritableImage gameImage;
 
@@ -112,9 +121,9 @@ public class Game {
                                         ColorAtlas
                                         );
         this.r3D = new Renderer3D(tm, textures);
-
+        
+        gameState = GameState.ALIVE2D;
         dir=Direction.RIGHT;
-        newDir=dir;
 
         // setup init buffer, create tileMap layout, and 
         // draw the background for the buffer
@@ -122,53 +131,53 @@ public class Game {
 
         tm.setAllTile(TileValue.EMPTY.getVal());
         r2D.fillBackground(gamePixelArray, BGColor);
-        spawnApple(rng);
 
+        // spawn first apple and start game loop
+
+    }
+
+    // literally just tells the game loop to begin
+    public void start() {
+        spawnApple(rng);
+        loop.start();
+    }
+
+    // stops game loop
+    // re-initializes all variables, then calls mainloop()
+    public void restartGame() {
+        loop.stop();
+        init(tm.getWidth(), tm.getHeight());
+        start();
+    }
+
+    // TODO Implement Pause
+    public void pauseGame() {
 
     }
 
 
 
-    // main loop for game
-    public void mainLoop() {
-        // deltaTime variable for frame times
         // updateCounter is compared to updateInterval to 
         // determine when to update game state
         // rendering pipeline is ran every frame
-        float deltaTime = 0.0f;
-        loop = new AnimationTimer() {
-            float updateCounter = 0.0f;
-
-            @Override
-            public void handle(long now) {
-                if (updateCounter>=updateINterval) {
-                    updateGameState(newDir, rng);
-                    newDir=dir;
+    private void newFrameUpdate(double now) {
+                if (tickTimer>=updateInterval) {
+                    updateGameState(rng);
                     refreshTileMap(tm);
-                    updateCounter=0;
+                    tickTimer=0;
                     }   
-                else { updateCounter+=now*0.0000000000001;    }
-
-
-
+                else {tickTimer+=now*0.000000000000001;    }
                     // just chooses what renders to the primary
                     // and secondary view 
-                    if (switchRender) {
-                        raycastRenderCycle(gamePixelArray);
-                        regularRenderCycle(secondaryPixelArray);
-                        }
-                    else {regularRenderCycle(gamePixelArray);
-                          raycastRenderCycle(secondaryPixelArray);
-                            }
+                    switch (gameState) {
+                        case ALIVE2D -> {regularRenderCycle(gamePixelArray); raycastRenderCycle(secondaryPixelArray);}
+                        case ALIVE3D -> {raycastRenderCycle(gamePixelArray); regularRenderCycle(secondaryPixelArray);}
+                        case DEAD -> System.out.println("Add Death Screen");
+                        case PAUSED -> System.out.println("Add Pause");
+                        default -> throw new IllegalArgumentException("Unexpected value: " + gameState);         
+                    }
                     drawToCanvas();
         
-                
-            }
-            
-        };
-
-        loop.start();
-
     }
 
     private void raycastRenderCycle(int[] pixelArray) {
@@ -188,11 +197,16 @@ public class Game {
     }
    // updates the snakes head pos
     // based on input and growth status
-    private void updateGameState(Direction direction, Random rng) {
+    private void updateGameState(Random rng) {
         int headX = gs.getHeadX();
         int headY = gs.getHeadY(); 
 
+        Direction direction=dir;
 
+        if (!inputBuffer.isEmpty()) {
+            direction=inputBuffer.get(0);
+            inputBuffer.remove(0);
+        }
         if (direction==OpposingDirection.get(dir)) {
             direction=dir;
         }
@@ -209,6 +223,7 @@ public class Game {
         // snake dies if it touches 
         // itself or the walll
         if ((newTile == TileValue.SNAKE.getVal()) || (newTile == TileValue.WALL.getVal())) {
+            gameState=GameState.DEAD;
             return;
         }
 
@@ -222,8 +237,6 @@ public class Game {
             dir=direction;
             gs.setNewHead(headX, headY, false);
         }
-
-
     }
 
 
@@ -261,23 +274,23 @@ public class Game {
     gameGC = gameView.getGraphicsContext2D();
     gamePixelArray = new int[(int) (gameView.getHeight()*gameView.getWidth())] ;
     gameBuffer = IntBuffer.wrap(gamePixelArray);
-    gameFormat = PixelFormat.getIntArgbPreInstance();
-    gamepb = new PixelBuffer<IntBuffer>((int) gameView.getWidth(), (int) gameView.getHeight(), gameBuffer, gameFormat);
+    gamepb = new PixelBuffer<IntBuffer>((int) gameView.getWidth(), (int) gameView.getHeight(), gameBuffer, pixelFormat);
     gameImage = new WritableImage(gamepb);
 
     secondaryPixelArray = new int[(int) (gameView.getHeight()*gameView.getWidth())];
     secondaryBuffer = IntBuffer.wrap(secondaryPixelArray);
-    secondaryFormat = PixelFormat.getIntArgbPreInstance();
-    secondarypb = new PixelBuffer<IntBuffer>((int) gameView.getWidth(), (int) gameView.getHeight(), secondaryBuffer, secondaryFormat);
+    secondarypb = new PixelBuffer<IntBuffer>((int) gameView.getWidth(), (int) gameView.getHeight(), secondaryBuffer, pixelFormat);
     secondaryImage = new WritableImage(secondarypb);
 
     }
 
-    private void restartGame() {
-        loop.stop();
-        init(tm.getWidth(), tm.getHeight());
-        mainLoop();
+
+    // function for flipping rendering state
+    private GameState flipRenderer(GameState state) {
+    if (state == GameState.ALIVE2D) {return GameState.ALIVE3D;}
+    else {return GameState.ALIVE2D;}
     }
+
 
     // just tells javaFX to display our 
     // frame buffer
@@ -307,18 +320,25 @@ public class Game {
 
     // INPUT CONTROL
 
+    private void bufferInsert(Direction direction) {
+        if (inputBuffer.size() > 3) {
+            inputBuffer.set(2, direction);
+        }
+        else {inputBuffer.add(direction);}
+    }
+
 
     // processing incoming input
     private void handleInput(KeyEvent userInput) {
 
         switch (userInput.getCode()) {
-            case D -> newDir = Direction.RIGHT;
-            case S -> newDir = Direction.DOWN;
-            case A -> newDir = Direction.LEFT;
-            case W -> newDir = Direction.UP;
-            case G -> switchRender =! switchRender;
+            case D -> {bufferInsert(Direction.RIGHT);}
+            case S -> {bufferInsert(Direction.DOWN);}
+            case A -> {bufferInsert(Direction.LEFT);}
+            case W -> {bufferInsert(Direction.UP);}
+            case G -> gameState = flipRenderer(gameState);
             case R -> restartGame();
-            default -> newDir = dir ;
+            default -> System.out.printf("Key: %s", userInput.getCharacter());
         }
 
         // add dir to queue 

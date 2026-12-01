@@ -41,7 +41,7 @@ public class PrimaryController {
         // once gameView is loaded, initlaize game and call mainloop()
         if (gameView.getWidth() > 0 && secondaryView.getWidth() > 0) {
             game = new Game(gameView, secondaryView, 32, 32);
-            game.mainLoop();
+            game.start();
         }
 
 
