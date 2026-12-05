@@ -18,3 +18,6 @@ Implement A* Snake Algorithm - Incomplete
 ## Setup:
 Requires JavaFX and Maven to be installed.
 
+## Screenshot from Previous Engine:
+![Previous Engine](assets/raycasterStill.png)
+
