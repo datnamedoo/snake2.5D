@@ -1,8 +1,5 @@
 package com.datnamedoo.www.rendering;
 
-
-import com.datnamedoo.www.TileMap;
-
 public class Renderer2D {
     private int displayWidth;
     private int displayHeight;

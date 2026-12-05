@@ -4,10 +4,12 @@
 /home/connor/Programming/JavaProjects/snake-game/src/main/java/com/datnamedoo/www/rendering/RayData.java
 /home/connor/Programming/JavaProjects/snake-game/src/main/java/com/datnamedoo/www/signaling/Signal.java
 /home/connor/Programming/JavaProjects/snake-game/src/main/java/com/datnamedoo/www/game/Game.java
+/home/connor/Programming/JavaProjects/snake-game/src/main/java/com/datnamedoo/www/game/Simulation.java
 /home/connor/Programming/JavaProjects/snake-game/src/main/java/com/datnamedoo/www/rendering/Renderer3D.java
-/home/connor/Programming/JavaProjects/snake-game/src/main/java/com/datnamedoo/www/TileMap.java
+/home/connor/Programming/JavaProjects/snake-game/src/main/java/com/datnamedoo/www/rendering/TileMap.java
 /home/connor/Programming/JavaProjects/snake-game/src/main/java/com/datnamedoo/www/game/Textures.java
 /home/connor/Programming/JavaProjects/snake-game/src/main/java/com/datnamedoo/www/rendering/Texture.java
+/home/connor/Programming/JavaProjects/snake-game/src/main/java/com/datnamedoo/www/game/Session.java
 /home/connor/Programming/JavaProjects/snake-game/src/main/java/com/datnamedoo/www/game/GameConsts.java
 /home/connor/Programming/JavaProjects/snake-game/src/main/java/com/datnamedoo/www/signaling/GameSignals.java
 /home/connor/Programming/JavaProjects/snake-game/src/main/java/com/datnamedoo/www/App.java

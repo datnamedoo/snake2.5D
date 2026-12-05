@@ -1,4 +1,4 @@
-package com.datnamedoo.www;
+package com.datnamedoo.www.rendering;
 
 public class TileMap {
     private int[] map;
@@ -29,6 +29,8 @@ public class TileMap {
     }
 
 
+
+    // draws a border around the map with a specific value
     public void setBorder(int val) {
         for (int y = 0; y < Height; y++) {
             this.map[y*Width] = val;

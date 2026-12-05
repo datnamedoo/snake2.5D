@@ -3,8 +3,6 @@ package com.datnamedoo.www.rendering;
 import java.util.ArrayList;
 import java.util.PriorityQueue;
 
-import com.datnamedoo.www.TileMap;
-
 public class RayData {
     // enum for representing what a ray hits
     public static enum HitType {WALL, ENTITY, OBJECT, NONE}

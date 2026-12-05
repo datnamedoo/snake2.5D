@@ -3,9 +3,18 @@ package com.datnamedoo.www.game;
 import java.util.HashMap;
 import java.util.Map;
 
-// Just holds some consts and enums
+// Just holds somO = new Hase consts and enums
 // used in the game
 public class GameConsts {
+    // used for preventing player from moving
+    // in opposing directions
+    public static Map<Direction, Direction> OPPOSINGDIRECTIONS = new HashMap<Direction, Direction>() {{
+        put(Direction.DOWN, Direction.UP);
+        put(Direction.UP, Direction.DOWN);
+        put(Direction.LEFT, Direction.RIGHT);
+        put(Direction.RIGHT, Direction.LEFT);
+    }};
+
     // defines values used within
     // our tileMap
     public  static enum TileValue {

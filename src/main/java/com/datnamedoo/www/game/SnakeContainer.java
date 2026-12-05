@@ -1,11 +1,5 @@
 package com.datnamedoo.www.game;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.function.IntToDoubleFunction;
-import java.util.function.IntUnaryOperator;
-
 public class SnakeContainer {
     private final int WIDTH;
     private final int HEIGHT;

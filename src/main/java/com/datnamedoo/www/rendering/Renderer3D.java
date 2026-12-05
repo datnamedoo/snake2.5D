@@ -2,7 +2,6 @@ package com.datnamedoo.www.rendering;
 
 import java.util.List;
 
-import com.datnamedoo.www.TileMap;
 import com.datnamedoo.www.rendering.RayData.HitInfo;
 import com.datnamedoo.www.rendering.RayData.HitType;
 import com.datnamedoo.www.rendering.RayData.RaycasterConfig;
