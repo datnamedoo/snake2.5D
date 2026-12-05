@@ -2,18 +2,18 @@ package com.datnamedoo.www.rendering;
 
 public class TileMap {
     private int[] map;
-    private final int Height;
-    private final int Width;    
+    private final int HEIGHT;
+    private final int WIDTH;    
 
     public TileMap(int height, int width) {
         this.map = new int[width*height];
-        this.Height=height;
-        this.Width=width;
+        this.HEIGHT=height;
+        this.WIDTH  =width;
     }
 
     // set by x and y pos
     public void setTile(int x, int y, int val) {
-        this.map[y*Width+x]=val;
+        this.map[y*WIDTH+x]=val;
     }
 
     // set by array idx
@@ -32,13 +32,13 @@ public class TileMap {
 
     // draws a border around the map with a specific value
     public void setBorder(int val) {
-        for (int y = 0; y < Height; y++) {
-            this.map[y*Width] = val;
-            this.map[y*Width+(Width-1)] = val;
+        for (int y = 0; y < HEIGHT; y++) {
+            this.map[y*WIDTH] = val;
+            this.map[y*WIDTH+(WIDTH-1)] = val;
         }
-        for (int x = 0; x < Width; x++) {
+        for (int x = 0; x < WIDTH; x++) {
             this.map[x] = val;
-            this.map[(Height-1)*Width+x] = val;
+            this.map[(HEIGHT-1)*WIDTH+x] = val;
         }
     }
 
@@ -46,8 +46,8 @@ public class TileMap {
     // bounded by width and height
     // returns negative -1 if passed invalid cords
     public int getTile(int x, int y) {   
-        if (x < 0 || x >= Width || y < 0 || y >= Height)return -1;
-        return map[y*Width+x];
+        if (x < 0 || x >= WIDTH || y < 0 || y >= HEIGHT)return -1;
+        return map[y*WIDTH+x];
     }
 
     // tile my arrayIdx
@@ -60,11 +60,11 @@ public class TileMap {
 
 
     public int getHeight() {
-        return this.Height;
+        return this.HEIGHT;
     }
 
     public int getWidth() {
-        return this.Width;
+        return this.WIDTH;
     }
     
     public int getArrayLen() {
