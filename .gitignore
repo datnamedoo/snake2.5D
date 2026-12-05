@@ -1,0 +1,10 @@
+.vscode/
+/target/
+*.jar
+*.war
+*.ear
+.idea/
+*.iml
+.project
+.classpath
+

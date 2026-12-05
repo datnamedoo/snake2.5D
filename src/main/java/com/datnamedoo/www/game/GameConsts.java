@@ -6,14 +6,6 @@ import java.util.Map;
 // Just holds somO = new Hase consts and enums
 // used in the game
 public class GameConsts {
-    // used for preventing player from moving
-    // in opposing directions
-    public static Map<Direction, Direction> OPPOSINGDIRECTIONS = new HashMap<Direction, Direction>() {{
-        put(Direction.DOWN, Direction.UP);
-        put(Direction.UP, Direction.DOWN);
-        put(Direction.LEFT, Direction.RIGHT);
-        put(Direction.RIGHT, Direction.LEFT);
-    }};
 
     // defines values used within
     // our tileMap

@@ -3,7 +3,6 @@ package com.datnamedoo.www.game;
 import java.awt.Color;
 import java.nio.IntBuffer;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.Random;
 
@@ -31,7 +30,7 @@ public class Game {
     private Random rng = new Random();
 
     // how often we wait to update the game
-    private float updateInterval = 0.01f;
+    private float updateInterval = 1.00f;
     private final double TIMECORRECTION = 0.000000000000001;
     // just a counter for when to update snake position
     // it is reset every time it reaches or exceeds the updateInterval
@@ -61,12 +60,12 @@ public class Game {
     private Renderer2D r2D;
     private Canvas gameView;
     private Canvas secondaryView;
-    private final int[] ColorAtlas = {
+    private final int[] COLORATLAS = {
         Color.decode("#1f1b1b").getRGB(), 
         Color.decode("#239923").getRGB(), 
         Color.decode("#a70808").getRGB(), 
         Color.decode("#81561e").getRGB()};
-    private final int BGColor = Color.black.getRGB();
+    private final int BGCOLOR = Color.black.getRGB();
     
     private PixelFormat<IntBuffer> pixelFormat = PixelFormat.getIntArgbPreInstance();
 
@@ -119,7 +118,7 @@ public class Game {
                                         (int)gameView.getHeight(), 
                                         tmWidth, 
                                         tmHeight,
-                                        ColorAtlas
+                                        COLORATLAS
                                         );
         this.r3D = new Renderer3D(gs.tm, textures);
 
@@ -129,7 +128,7 @@ public class Game {
 
         //  
         gs.tm.setAllTile(TileValue.EMPTY.getVal());
-        r2D.fillBackground(gamePixelArray, BGColor);
+        r2D.fillBackground(gamePixelArray, BGCOLOR);
     }
 
     // literally just tells the game loop to begin
@@ -178,7 +177,7 @@ public class Game {
 
     // sequence for rayasted rendering
     private void raycastRenderCycle(int[] pixelArray) {
-        r3D.fillBackground(Color.gray.getRGB(), BGColor, pixelArray);
+        r3D.fillBackground(Color.gray.getRGB(), BGCOLOR, pixelArray);
         gs.tm.setTile(gs.snake .getHeadX(), gs.snake.getHeadY(), TileValue.EMPTY.getVal());
         int headX=(gs.snake.getHeadX()*64)+32;
         int headY=(gs.snake.getHeadY()*64)+32;
@@ -190,7 +189,7 @@ public class Game {
 
     // sequence for 2D rendering
     private void regularRenderCycle(int[] pixelArray) {
-        r2D.fillBackground(pixelArray, BGColor);
+        r2D.fillBackground(pixelArray, BGCOLOR);
         r2D.renderTileMap(gs.tm, pixelArray);
         return;
     }
