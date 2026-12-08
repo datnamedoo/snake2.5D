@@ -8,18 +8,38 @@
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.Pane?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.text.Text?>
+<?import javafx.scene.text.Font?>
 
 
 
 
 
 <HBox xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1" 
-fx:controller="com.datnamedoo.www.PrimaryController" fx:id = "gameContainer" alignment="BOTTOM_LEFT"> 
+fx:controller="com.datnamedoo.www.PrimaryController" fx:id = "rootContainer" alignment="BOTTOM_LEFT"> 
+
+    <StackPane fx:id = "gameContainer" alignment="BOTTOM_LEFT">   
 
             <HBox spacing="0" alignment="CENTER"  >
                 <Canvas fx:id="gameView" width="800" height="800"  />
             </HBox>
 
+
+            <HBox style="-fx-background-color: #00000000; -fx-padding : 0 0 25 25" 
+            prefWidth="300" maxWidth="300" prefHeight="300" maxHeight="300" alignment="BOTTOM_LEFT">
+            <Canvas fx:id="secondaryView" width="225" height="225"  />
+            </HBox>
+
+            <HBox style="-fx-background-color: #00000000; -fx-padding : 10 0 0 10" 
+            prefWidth="600" maxWidth="600" prefHeight="800" maxHeight="800" alignment="TOP_LEFT">
+            <Text text="Score: " fx:id="scoreText" fill="#fcf9f9" stroke="#bdb9b9" strokeWidth="2.0" >
+                <font>
+                    <Font name="System Bold" size="25"/>
+                </font>    
+            </Text>           
+            </HBox>
+
+    </StackPane>
 
 
             <VBox spacing="0" style="-fx-background-color: #1b0f0ff6;" 
@@ -27,11 +47,10 @@ fx:controller="com.datnamedoo.www.PrimaryController" fx:id = "gameContainer" ali
                 <padding>
                     <Insets top="15"/>
                 </padding>
-                <HBox style="-fx-background-color: #0f0605f6;" 
-                prefWidth="300" maxWidth="300" prefHeight="300" maxHeight="300" alignment="CENTER">
-                <Canvas fx:id="secondaryView" width="275" height="275"  />
-                </HBox>
+
             </VBox>
+            
+
 
 
 </HBox>

@@ -1,11 +1,11 @@
 package com.datnamedoo.www.game;
 
-import java.util.HashMap;
-import java.util.Map;
-
 // Just holds somO = new Hase consts and enums
 // used in the game
 public class GameConsts {
+
+    public static final double TIMECORRECTION = 0.000000000000001;
+
 
     // defines values used within
     // our tileMap

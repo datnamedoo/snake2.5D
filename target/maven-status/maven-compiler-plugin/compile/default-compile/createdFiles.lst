@@ -5,9 +5,9 @@ com/datnamedoo/www/game/Game$2.class
 com/datnamedoo/www/rendering/RayData$HitInfo.class
 module-info.class
 com/datnamedoo/www/game/GameConsts.class
+com/datnamedoo/www/rendering/Textures.class
 com/datnamedoo/www/rendering/RayData$HitData.class
 com/datnamedoo/www/game/Simulation$1.class
-com/datnamedoo/www/game/Textures.class
 com/datnamedoo/www/game/GameConsts$Direction.class
 com/datnamedoo/www/rendering/TileMap.class
 com/datnamedoo/www/game/Game.class
@@ -20,8 +20,8 @@ com/datnamedoo/www/signaling/Signal.class
 com/datnamedoo/www/rendering/Texture.class
 com/datnamedoo/www/rendering/RayData$RaycasterConfig.class
 com/datnamedoo/www/game/GameConsts$GameState.class
+com/datnamedoo/www/rendering/Textures$1.class
 com/datnamedoo/www/App.class
-com/datnamedoo/www/game/Textures$1.class
 com/datnamedoo/www/game/Game$1.class
 com/datnamedoo/www/rendering/RayData$HitType.class
 com/datnamedoo/www/game/Simulation$2.class

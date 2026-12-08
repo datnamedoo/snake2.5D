@@ -10,11 +10,14 @@ import com.datnamedoo.www.game.GameConsts.Direction;
 import com.datnamedoo.www.game.GameConsts.GameState;
 import com.datnamedoo.www.game.GameConsts.TileValue;
 
+
 import com.datnamedoo.www.rendering.RayData.RaycasterConfig;
 import com.datnamedoo.www.rendering.Renderer2D;
 import com.datnamedoo.www.rendering.Renderer3D;
 import com.datnamedoo.www.rendering.Texture;
+import com.datnamedoo.www.rendering.Textures;
 import com.datnamedoo.www.rendering.TileMap;
+
 import com.datnamedoo.www.signaling.GameSignals;
 
 import javafx.animation.AnimationTimer;
@@ -29,9 +32,9 @@ public class Game {
     // Random rng used for apple placement
     private Random rng = new Random();
 
+
     // how often we wait to update the game
-    private float updateInterval = 1.00f;
-    private final double TIMECORRECTION = 0.000000000000001;
+    private float updateInterval = 0.20f;
     // just a counter for when to update snake position
     // it is reset every time it reaches or exceeds the updateInterval
     private float tickTimer = 0.0f;
@@ -103,7 +106,7 @@ public class Game {
             new TileMap(tmHeight, tmWidth), 
             new SnakeContainer(tmWidth, tmHeight, tmWidth/3, tmHeight/3, 3), 
             0, 
-            GameState.ALIVE2D, 
+            GameState.ALIVE3D, 
             new ArrayList<>());
 
         // instances a new Simulation object for game logic
@@ -161,7 +164,7 @@ public class Game {
                     refreshTileMap(gs.tm);
                     tickTimer=0;
                     }   
-                else {tickTimer+=now*TIMECORRECTION;    }
+                else {tickTimer+=now*GameConsts.TIMECORRECTION;    }
                     // just chooses what renders to the primary
                     // and secondary view 
                     switch (gs.gameState) {
@@ -213,6 +216,7 @@ public class Game {
     secondaryBuffer = IntBuffer.wrap(secondaryPixelArray);
     secondarypb = new PixelBuffer<IntBuffer>((int) gameView.getWidth(), (int) gameView.getHeight(), secondaryBuffer, pixelFormat);
     secondaryImage = new WritableImage(secondarypb);
+    
 
     }
 

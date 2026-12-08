@@ -1,4 +1,4 @@
-package com.datnamedoo.www.game;
+package com.datnamedoo.www.rendering;
 
 import java.awt.image.BufferedImage;
 import java.io.File;
@@ -8,8 +8,6 @@ import java.util.Arrays;
 import java.util.Comparator;
 
 import javax.imageio.ImageIO;
-
-import com.datnamedoo.www.rendering.Texture;
 
 // just a class with funcctions
 // for loading textures
